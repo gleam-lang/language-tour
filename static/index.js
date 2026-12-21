@@ -120,3 +120,22 @@ worker.onmessage = (event) => {
 };
 
 editor.onUpdate(debounce((code) => sendToWorker(code), 200));
+editor.handleSelfClosingCharacters = (e) => handleSelfClosingCharacters(e);
+
+/**
+ * Replaces CodeFlask's handling of "self-closing characters" in order to
+ * prevent `<` (used for `<-`, `<.` and `<`) from auto-inserting `>`.
+ *
+ * See also CodeFlask.handleSelfClosingCharacters(e)
+ */
+function handleSelfClosingCharacters(e) {
+  const openChars = ["(", "[", "{", "'", '"'];
+  const closeChars = [")", "]", "}", "'", '"'];
+  const key = e.key;
+
+  if (!openChars.includes(key) && !closeChars.includes(key)) {
+    return;
+  } else {
+    editor.closeCharacter(key);
+  }
+}
