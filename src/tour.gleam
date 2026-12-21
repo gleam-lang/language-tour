@@ -28,14 +28,16 @@ const compiler_wasm = "./wasm-compiler"
 
 const content_path = "src/content"
 
-const hello_joe = "import gleam/io
+const hello_joe =
+  "import gleam/io
 
 pub fn main() {
   io.println(\"Hello, Joe!\")
 }
 "
 
-const hello_mike = "import gleam/io
+const hello_mike =
+  "import gleam/io
 import gleam/list
 
 pub fn main() {
@@ -48,7 +50,8 @@ const erlang_the_movie = [
 ]
 "
 
-const home_html = "
+const home_html =
+  "
 <p>
   This tour covers all aspects of the Gleam language, and assuming you have some
   prior programming experience should teach you everything you need to write
@@ -78,7 +81,8 @@ const home_html = "
 </p>
 "
 
-const what_next_html = "
+const what_next_html =
+  "
 <p>
   Congratulations on completing the tour! Here's some ideas for what to do next:
 </p>
@@ -984,7 +988,18 @@ pub type BodyConfig {
 /// Renders an Html body tag
 fn html_body(with config: BodyConfig) -> Html {
   let content =
-    list.flatten([config.static_content, config.content, config.scripts])
+    list.flatten([
+      config.static_content,
+      config.content,
+      config.scripts,
+      [
+        html_script(
+          "https://plausible.io/js/script.js",
+          ScriptOptions(defer: True, module: False),
+          [#("data-domain", "tour.gleam.run")],
+        ),
+      ],
+    ])
 
   h("body", config.attributes, content)
 }
@@ -1035,14 +1050,7 @@ pub fn render_page_html(page config: PageConfig) -> Html {
       path: config.path,
       meta: [],
       stylesheets: config.stylesheets,
-      scripts: [
-        html_script(
-          "https://plausible.io/js/script.js",
-          ScriptOptions(defer: True, module: False),
-          [#("data-domain", "tour.gleam.run")],
-        ),
-        ..config.scripts.head
-      ],
+      scripts: config.scripts.head,
     ),
     lang: "en-GB",
     attributes: [#("class", "theme-light")],
